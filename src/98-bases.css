@@ -757,6 +757,26 @@ body {
 	overflow: hidden;
 }
 
+/* Size this query from the statement: nesting consumes space even in a wide window. */
+.bases-toolbar-filter-menu .filter-statement {
+	container: linen-filter / inline-size;
+}
+
+@container linen-filter (max-width: 390px) {
+	.bases-toolbar-menu .filter-statement:not(.mod-formula) > .filter-expression {
+		flex-wrap: wrap;
+	}
+
+	.bases-toolbar-menu .filter-row :is(.filter-property-select, .filter-operator) {
+		flex-shrink: 1;
+		max-width: 100%;
+	}
+
+	.bases-toolbar-menu .filter-row .filter-rhs-container:not(:empty) {
+		flex: 1 0 min(100%, 9em);
+	}
+}
+
 /* The pill already pads the value: the field inside adds none */
 .bases-toolbar-menu .filter-rhs-container {
 	--metadata-input-padding: 0;

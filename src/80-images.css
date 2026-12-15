@@ -44,16 +44,10 @@ body {
 	outline-offset: var(--linen-image-gap);
 }
 
-/*
- * A plain length, not a percentage: in live preview Obsidian wraps the image
- * in a box that takes the image's own width, and a percentage limit doesn't
- * shrink that box, so it stayed at the image's full size (Obsidian's
- * selection ring and the zoom / source buttons then sat out past the image).
- * The embed itself is kept inside the note's width instead.
- */
+/* Leave space for both sides of the frame when the note is narrower than the cap. */
 .markdown-rendered img:not([width]),
 .markdown-source-view.mod-cm6 .cm-content img:not(.cm-widgetBuffer, [width]) {
-	max-width: var(--linen-image-width);
+	max-width: min(var(--linen-image-width), calc(100% - 2 * var(--linen-image-reach)));
 }
 
 /*
@@ -68,6 +62,12 @@ body {
 .markdown-rendered .image-embed,
 .markdown-source-view.mod-cm6 .cm-content .image-embed {
 	max-width: 100%;
+}
+
+/* Keep the shrink-to-fit widget and its selection controls around the framed image. */
+/* stylelint-disable-next-line selector-pseudo-class-disallowed-list -- only unsized image widgets need the intrinsic size cap */
+.markdown-source-view.mod-cm6 .cm-content .image-embed:has(> img:not([width])) {
+	max-width: min(100%, calc(var(--linen-image-width) + 2 * var(--linen-image-reach)));
 }
 
 /* stylelint-enable no-descending-specificity, selector-class-pattern */
