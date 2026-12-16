@@ -14,6 +14,10 @@
 /* These rules set shapes only, unrelated to the earlier files' rules on the same elements, so order doesn't matter */
 /* stylelint-disable no-descending-specificity */
 
+body.is-mobile {
+	--linen-menu-row: var(--touch-size-m, 44px);
+}
+
 body:not(.is-mobile) {
 	/* A menu row's height, so its round ends and the menu's corners can be related */
 	--linen-menu-row: 28px;
@@ -105,6 +109,12 @@ body:not(.is-mobile) .suggestion-container {
 
 /* ── Right sidebar: pane titles ─────────────────────────────────────── */
 
+/* Obsidian hides view headers in sidebars. Respect the file-header preference
+ * for docked notes and other views that use the normal action toolbar. */
+body:where(.show-view-header):not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header {
+	display: flex;
+}
+
 /*
  * Each pane in the right sidebar's card opens with its name (Outline, Tags,
  * Backlinks…), small and muted, where Obsidian shows a row of centred
@@ -119,7 +129,10 @@ body:not(.is-mobile) .suggestion-container {
  * below its buttons (the search filter), then the content. Anything else a
  * pane puts at the top level runs across the full width below.
  */
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content {
+body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content:where(
+	[data-type="outline"], [data-type="tag"], [data-type="all-properties"], [data-type="file-properties"],
+	[data-type="backlink"], [data-type="outgoing-link"], [data-type="file-explorer"], [data-type="search"], [data-type="bookmarks"]
+) {
 	--linen-pane-button: 24px;
 	--linen-pane-button-inset: calc(var(--linen-card-radius) - var(--linen-button-radius-small));
 	--linen-pane-title-size: 16px;
@@ -129,70 +142,70 @@ body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content {
 		"title buttons" auto
 		"content content" minmax(0, 1fr)
 		/ minmax(0, 1fr) auto;
-}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > * {
-	grid-column: 1 / -1;
-}
+	& > * {
+		grid-column: 1 / -1;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .nav-header {
-	/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- a plain div; the partial support concerns buttons and other interactive elements */
-	display: contents;
-}
+	& > .nav-header {
+		/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- a plain div; the partial support concerns buttons and other interactive elements */
+		display: contents;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .nav-header > .nav-buttons-container {
-	grid-area: buttons;
-	justify-content: flex-end;
-	padding-block: var(--linen-pane-button-inset) 0;
-	padding-inline: var(--size-4-2) var(--linen-pane-button-inset);
-}
+	& > .nav-header > .nav-buttons-container {
+		grid-area: buttons;
+		justify-content: flex-end;
+		padding-block: var(--linen-pane-button-inset) 0;
+		padding-inline: var(--size-4-2) var(--linen-pane-button-inset);
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .nav-header > :not(.nav-buttons-container) {
-	grid-column: 1 / -1;
-}
+	& > .nav-header > :not(.nav-buttons-container) {
+		grid-column: 1 / -1;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .nav-buttons-container .clickable-icon {
-	width: var(--linen-pane-button);
-	height: var(--linen-pane-button);
-	border-radius: var(--linen-button-radius-small);
-}
+	& > .nav-header > .nav-buttons-container .clickable-icon {
+		width: var(--linen-pane-button);
+		height: var(--linen-pane-button);
+		border-radius: var(--linen-button-radius-small);
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header {
-	display: flex;
-	grid-area: title;
-	height: auto;
-	padding-block: calc(var(--linen-pane-button-inset) + (var(--linen-pane-button) - var(--linen-pane-title-size)) / 2) var(--size-4-2);
-	padding-inline: calc(var(--linen-card-radius) - var(--linen-pill-radius) + var(--linen-tab-text-inset)) 0;
-	border: 0;
-	background-color: transparent;
-}
+	& > .view-header {
+		display: flex;
+		grid-area: title;
+		height: auto;
+		padding-block: calc(var(--linen-pane-button-inset) + (var(--linen-pane-button) - var(--linen-pane-title-size)) / 2) var(--size-4-2);
+		padding-inline: calc(var(--linen-card-radius) - var(--linen-pill-radius) + var(--linen-tab-text-inset)) 0;
+		border: 0;
+		background-color: transparent;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header > :not(.view-header-title-container),
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header .view-header-title-parent {
-	display: none;
-}
+	& > .view-header > :not(.view-header-title-container),
+	& > .view-header .view-header-title-parent {
+		display: none;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header .view-header-title-container {
-	padding: 0;
-	mask-image: none;
-}
+	& > .view-header .view-header-title-container {
+		padding: 0;
+		mask-image: none;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header .view-header-title {
-	overflow: hidden;
-	padding: 0;
-	color: var(--text-muted);
-	font-size: var(--font-ui-small);
-	font-weight: var(--font-medium);
-	line-height: var(--linen-pane-title-size);
-	white-space: nowrap;
-	text-overflow: ellipsis;
-	pointer-events: none;
-}
+	& > .view-header .view-header-title {
+		overflow: hidden;
+		padding: 0;
+		color: var(--text-muted);
+		font-size: var(--font-ui-small);
+		font-weight: var(--font-medium);
+		line-height: var(--linen-pane-title-size);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		pointer-events: none;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-content {
-	grid-area: content;
-	height: auto;
-	min-height: 0;
+	& > .view-content {
+		grid-area: content;
+		height: auto;
+		min-height: 0;
+	}
 }
 
 /* ── Outline and tags panes ────────────────────────────────────────────── */

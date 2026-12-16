@@ -909,6 +909,26 @@ body:not(.is-mobile):has(.workspace-split.mod-right-split.is-sidedock-collapsed)
 	display: none;
 }
 
+/* Older desktop WebViews draw the outline directly on each card. */
+@supports not ((anchor-scope: --linen-card) and (top: anchor(--linen-card top))) {
+	body:not(.is-mobile) {
+		--status-bar-background: var(--linen-frame);
+	}
+
+	body:not(.is-mobile) :is(.mod-root, .mod-right-split) .workspace-tabs > .workspace-tab-container {
+		outline: var(--linen-hairline-width) solid var(--linen-hairline);
+		outline-offset: calc(-1 * var(--linen-hairline-width));
+	}
+
+	body:not(.is-mobile) :is(.mod-root, .mod-right-split) .workspace-tabs::after,
+	body:not(.is-mobile) .status-bar::before,
+	body:not(.is-mobile) .status-bar::after,
+	body:not(.is-mobile) .app-container::after,
+	body:not(.is-mobile)::after {
+		content: none;
+	}
+}
+
 /* ── src/20-file-explorer.css ── */
 
 /*
@@ -1731,6 +1751,10 @@ body:not(.is-mobile) .mod-sidedock .workspace-tab-header-container .workspace-ta
 
 /* These rules set shapes only, unrelated to the earlier files' rules on the same elements, so order doesn't matter */
 
+body.is-mobile {
+	--linen-menu-row: var(--touch-size-m, 44px);
+}
+
 body:not(.is-mobile) {
 	/* A menu row's height, so its round ends and the menu's corners can be related */
 	--linen-menu-row: 28px;
@@ -1821,6 +1845,12 @@ body:not(.is-mobile) .suggestion-container {
 
 /* ── Right sidebar: pane titles ─────────────────────────────────────── */
 
+/* Obsidian hides view headers in sidebars. Respect the file-header preference
+ * for docked notes and other views that use the normal action toolbar. */
+body:where(.show-view-header):not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header {
+	display: flex;
+}
+
 /*
  * Each pane in the right sidebar's card opens with its name (Outline, Tags,
  * Backlinks…), small and muted, where Obsidian shows a row of centred
@@ -1835,7 +1865,10 @@ body:not(.is-mobile) .suggestion-container {
  * below its buttons (the search filter), then the content. Anything else a
  * pane puts at the top level runs across the full width below.
  */
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content {
+body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content:where(
+	[data-type="outline"], [data-type="tag"], [data-type="all-properties"], [data-type="file-properties"],
+	[data-type="backlink"], [data-type="outgoing-link"], [data-type="file-explorer"], [data-type="search"], [data-type="bookmarks"]
+) {
 	--linen-pane-button: 24px;
 	--linen-pane-button-inset: calc(var(--linen-card-radius) - var(--linen-button-radius-small));
 	--linen-pane-title-size: 16px;
@@ -1845,70 +1878,70 @@ body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content {
 		"title buttons" auto
 		"content content" minmax(0, 1fr)
 		/ minmax(0, 1fr) auto;
-}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > * {
-	grid-column: 1 / -1;
-}
+	& > * {
+		grid-column: 1 / -1;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .nav-header {
-	/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- a plain div; the partial support concerns buttons and other interactive elements */
-	display: contents;
-}
+	& > .nav-header {
+		/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- a plain div; the partial support concerns buttons and other interactive elements */
+		display: contents;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .nav-header > .nav-buttons-container {
-	grid-area: buttons;
-	justify-content: flex-end;
-	padding-block: var(--linen-pane-button-inset) 0;
-	padding-inline: var(--size-4-2) var(--linen-pane-button-inset);
-}
+	& > .nav-header > .nav-buttons-container {
+		grid-area: buttons;
+		justify-content: flex-end;
+		padding-block: var(--linen-pane-button-inset) 0;
+		padding-inline: var(--size-4-2) var(--linen-pane-button-inset);
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .nav-header > :not(.nav-buttons-container) {
-	grid-column: 1 / -1;
-}
+	& > .nav-header > :not(.nav-buttons-container) {
+		grid-column: 1 / -1;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .nav-buttons-container .clickable-icon {
-	width: var(--linen-pane-button);
-	height: var(--linen-pane-button);
-	border-radius: var(--linen-button-radius-small);
-}
+	& > .nav-header > .nav-buttons-container .clickable-icon {
+		width: var(--linen-pane-button);
+		height: var(--linen-pane-button);
+		border-radius: var(--linen-button-radius-small);
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header {
-	display: flex;
-	grid-area: title;
-	height: auto;
-	padding-block: calc(var(--linen-pane-button-inset) + (var(--linen-pane-button) - var(--linen-pane-title-size)) / 2) var(--size-4-2);
-	padding-inline: calc(var(--linen-card-radius) - var(--linen-pill-radius) + var(--linen-tab-text-inset)) 0;
-	border: 0;
-	background-color: transparent;
-}
+	& > .view-header {
+		display: flex;
+		grid-area: title;
+		height: auto;
+		padding-block: calc(var(--linen-pane-button-inset) + (var(--linen-pane-button) - var(--linen-pane-title-size)) / 2) var(--size-4-2);
+		padding-inline: calc(var(--linen-card-radius) - var(--linen-pill-radius) + var(--linen-tab-text-inset)) 0;
+		border: 0;
+		background-color: transparent;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header > :not(.view-header-title-container),
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header .view-header-title-parent {
-	display: none;
-}
+	& > .view-header > :not(.view-header-title-container),
+	& > .view-header .view-header-title-parent {
+		display: none;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header .view-header-title-container {
-	padding: 0;
-	mask-image: none;
-}
+	& > .view-header .view-header-title-container {
+		padding: 0;
+		mask-image: none;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-header .view-header-title {
-	overflow: hidden;
-	padding: 0;
-	color: var(--text-muted);
-	font-size: var(--font-ui-small);
-	font-weight: var(--font-medium);
-	line-height: var(--linen-pane-title-size);
-	white-space: nowrap;
-	text-overflow: ellipsis;
-	pointer-events: none;
-}
+	& > .view-header .view-header-title {
+		overflow: hidden;
+		padding: 0;
+		color: var(--text-muted);
+		font-size: var(--font-ui-small);
+		font-weight: var(--font-medium);
+		line-height: var(--linen-pane-title-size);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		pointer-events: none;
+	}
 
-body:not(.is-mobile) .workspace-split.mod-right-split .workspace-leaf-content > .view-content {
-	grid-area: content;
-	height: auto;
-	min-height: 0;
+	& > .view-content {
+		grid-area: content;
+		height: auto;
+		min-height: 0;
+	}
 }
 
 /* ── Outline and tags panes ────────────────────────────────────────────── */
@@ -2302,61 +2335,25 @@ body {
  * padding. The lines carry no type, so the colour is a neutral one until the
  * cursor leaves and the callout is drawn in its own colour again.
  *
- * The last exposed callout header identifies its entire following quote run.
- * Exclude every line beyond the first intervening non-quote sibling. The
- * adjacent selectors also cover earlier headers exposed by a multi-selection.
+ * Scope each test to the current line. A preceding header belongs to this
+ * line only if there is no non-quote sibling between the header and :scope.
+ * A blank line or block widget therefore ends the run, even when a selection
+ * exposes several callout headers and ordinary quotes in the same editor.
  */
-.markdown-source-view.mod-cm6.is-live-preview .cm-line:nth-last-child(1 of .HyperMD-callout) ~ .cm-line.HyperMD-quote:not(:where(:nth-last-child(1 of .HyperMD-callout) ~ :not(.HyperMD-quote) ~ *)),
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote,
-.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-callout + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote + .cm-line.HyperMD-quote {
-	--blockquote-border-color: var(--linen-callout-edit-border);
-	--blockquote-border-thickness: var(--callout-border-width);
-	--linen-quote-border: var(--linen-callout-edit-border);
-	--linen-quote-radius: var(--callout-radius);
-	--linen-quote-pad-x: var(--linen-callout-pad);
-	--linen-quote-pad-y: var(--linen-callout-pad);
+@scope (.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-quote) {
+	/* stylelint-disable-next-line selector-pseudo-class-disallowed-list -- test the siblings between a header and this particular quote line */
+	.markdown-source-view.mod-cm6.is-live-preview .HyperMD-callout:not(:has(~ :not(.HyperMD-quote) ~ :scope)) ~ :scope,
+	.markdown-source-view.mod-cm6.is-live-preview :scope.HyperMD-callout {
+		--blockquote-border-color: var(--linen-callout-edit-border);
+		--blockquote-border-thickness: var(--callout-border-width);
+		--linen-quote-border: var(--linen-callout-edit-border);
+		--linen-quote-radius: var(--callout-radius);
+		--linen-quote-pad-x: var(--linen-callout-pad);
+		--linen-quote-pad-y: var(--linen-callout-pad);
 
-	width: auto;
-	background-color: var(--linen-callout-edit-fill);
+		width: auto;
+		background-color: var(--linen-callout-edit-fill);
+	}
 }
 
 /* stylelint-enable selector-class-pattern */
@@ -4506,7 +4503,7 @@ body {
 
 /* ── The filter popover (Figma: 500px wide) ── */
 
-.menu.bases-toolbar-menu.bases-toolbar-filter-menu {
+:where(body:not(.is-mobile)) .menu.bases-toolbar-menu.bases-toolbar-filter-menu:where(:not(.mod-sheet)) {
 	--bases-filter-menu-width: 500px;
 	--linen-bases-menu-pad: var(--size-4-3);
 }
@@ -4524,14 +4521,14 @@ body {
  * Obsidian's wording and language; it's laid over the grid's empty first
  * cell. The first row sticks, so a long list scrolls under it.
  */
-.bases-toolbar-filter-menu .bases-filter-page {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page {
 	display: grid;
 	grid-template-columns: 1fr auto auto;
 	row-gap: var(--size-4-3);
 	align-items: start;
 }
 
-.bases-toolbar-filter-menu .bases-filter-page::before {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page::before {
 	content: "";
 	position: sticky;
 	top: 0;
@@ -4542,34 +4539,34 @@ body {
 	background-color: var(--menu-background);
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section {
 	/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- the partial support is for buttons and accessibility roles; these are plain divs */
 	display: contents;
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-content {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-content {
 	grid-column: 1 / -1;
 }
 
 /* The filters line up with the title, at the popover's padding */
-.bases-toolbar-filter-menu .bases-filter-page .bases-query-container {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page .bases-query-container {
 	padding: 0;
 }
 
 /* This view first, then All views (Figma), in the switch and below it; a closed scope leaves no row */
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section:nth-child(1) > .bases-toolbar-section-content {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section:nth-child(1) > .bases-toolbar-section-content {
 	order: 1;
 }
 
 /* With both scopes open, the code blocks' line between their filters */
 /* stylelint-disable-next-line selector-pseudo-class-disallowed-list -- All views comes first in the page, so only it can tell This view's filters that another list follows; a child test inside a small menu is cheap */
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section:nth-child(1):has(> .bases-toolbar-section-header:not(.is-collapsed)) + .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) + .bases-toolbar-section-content {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section:nth-child(1):has(> .bases-toolbar-section-header:not(.is-collapsed)) + .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) + .bases-toolbar-section-content {
 	padding-bottom: var(--size-4-3);
 	border-bottom: 1px solid var(--linen-code-block-border);
 }
 
 /* The switch: a grey track 30px tall, its segments 24px white pills 3px in */
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header {
 	position: sticky;
 	top: 0;
 	z-index: 2;
@@ -4586,7 +4583,7 @@ body {
 	cursor: pointer;
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section:nth-child(2) > .bases-toolbar-section-header {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section:nth-child(2) > .bases-toolbar-section-header {
 	grid-column: 2;
 	padding-inline-end: 0;
 	border-start-start-radius: var(--linen-round);
@@ -4594,7 +4591,7 @@ body {
 	corner-shape: round;
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section:nth-child(1) > .bases-toolbar-section-header {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section:nth-child(1) > .bases-toolbar-section-header {
 	grid-column: 3;
 	padding-inline-start: 0;
 	border-start-end-radius: var(--linen-round);
@@ -4602,7 +4599,7 @@ body {
 	corner-shape: round;
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header > span:not(.flair) {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header > span:not(.flair) {
 	display: flex;
 	align-items: center;
 	height: 100%;
@@ -4612,27 +4609,27 @@ body {
 	transition: background-color var(--linen-motion), color var(--linen-motion);
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:hover > span:not(.flair) {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:hover > span:not(.flair) {
 	color: var(--text-normal);
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) > span:not(.flair) {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) > span:not(.flair) {
 	background-color: var(--linen-card);
 	box-shadow: 0 1px 2px color-mix(in srgb, var(--text-normal) 12%, transparent);
 	color: var(--text-normal);
 }
 
-.theme-dark .bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) > span:not(.flair) {
+.theme-dark:where(:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) > span:not(.flair) {
 	background-color: var(--linen-tab-hover);
 }
 
 /* The switch has no arrows or counts (the Filter button already shows the count) */
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header > :is(.collapse-icon, .flair) {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header > :is(.collapse-icon, .flair) {
 	display: none;
 }
 
 /* The title, from Obsidian's header: over the first cell, 14px semibold */
-.menu.bases-toolbar-filter-menu > .bases-toolbar-menu-header {
+:where(body:not(.is-mobile)) .menu.bases-toolbar-filter-menu:where(:not(.mod-sheet)) > .bases-toolbar-menu-header {
 	display: flex;
 	position: absolute;
 	top: var(--linen-bases-menu-pad);
@@ -4647,11 +4644,11 @@ body {
 	pointer-events: none;
 }
 
-.menu.bases-toolbar-filter-menu > .bases-toolbar-menu-header > :not(.bases-toolbar-menu-header-title) {
+:where(body:not(.is-mobile)) .menu.bases-toolbar-filter-menu:where(:not(.mod-sheet)) > .bases-toolbar-menu-header > :not(.bases-toolbar-menu-header-title) {
 	display: none;
 }
 
-.menu.bases-toolbar-filter-menu .bases-toolbar-menu-header-title {
+:where(body:not(.is-mobile)) .menu.bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-toolbar-menu-header-title {
 	color: var(--text-normal);
 	font-size: 14px;
 	font-weight: var(--font-semibold);
@@ -4677,25 +4674,32 @@ body {
 	display: none;
 }
 
-.bases-toolbar-menu .filter-row > .grip-handle {
-	position: absolute;
-	inset-inline-start: calc(-1 * var(--size-4-3));
-	margin: 0;
-	opacity: 0;
-	transition: opacity var(--linen-motion);
-}
-
-/* The advanced toggle takes no room until then, so the remove button sits right after the value */
-.bases-toolbar-menu .filter-row .filer-expression-mode-toggle {
-	display: none;
-}
-
-.bases-toolbar-menu .filter-row:hover > .grip-handle {
+/* Touch users need the handle without hovering; the sheet supplies its own actions. */
+body .bases-toolbar-menu .filter-row > .grip-handle {
 	opacity: 1;
 }
 
-.bases-toolbar-menu .filter-row:is(:hover, :focus-within) > .filter-statement .filer-expression-mode-toggle {
-	display: flex;
+@media (hover: hover) and (pointer: fine) {
+	body:not(.is-mobile) .bases-toolbar-menu .filter-row > .grip-handle {
+		position: absolute;
+		inset-inline-start: calc(-1 * var(--size-4-3));
+		margin: 0;
+		opacity: 0;
+		transition: opacity var(--linen-motion);
+	}
+
+	/* The advanced toggle takes no room until then, so the remove button sits right after the value */
+	body:not(.is-mobile) .bases-toolbar-menu .filter-row .filer-expression-mode-toggle {
+		display: none;
+	}
+
+	body:not(.is-mobile) .bases-toolbar-menu .filter-row:is(:hover, :focus-within) > .grip-handle {
+		opacity: 1;
+	}
+
+	body:not(.is-mobile) .bases-toolbar-menu .filter-row:is(:hover, :focus-within) > .filter-statement .filer-expression-mode-toggle {
+		display: flex;
+	}
 }
 
 .bases-toolbar-menu .filter-expression .filter-row-actions {
@@ -4729,7 +4733,7 @@ body {
 }
 
 /* Size this query from the statement: nesting consumes space even in a wide window. */
-.bases-toolbar-filter-menu .filter-statement {
+.bases-toolbar-filter-menu:where(:not(.mod-sheet)) .filter-statement {
 	container: linen-filter / inline-size;
 }
 

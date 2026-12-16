@@ -535,7 +535,7 @@ body {
 
 /* ── The filter popover (Figma: 500px wide) ── */
 
-.menu.bases-toolbar-menu.bases-toolbar-filter-menu {
+:where(body:not(.is-mobile)) .menu.bases-toolbar-menu.bases-toolbar-filter-menu:where(:not(.mod-sheet)) {
 	--bases-filter-menu-width: 500px;
 	--linen-bases-menu-pad: var(--size-4-3);
 }
@@ -553,14 +553,14 @@ body {
  * Obsidian's wording and language; it's laid over the grid's empty first
  * cell. The first row sticks, so a long list scrolls under it.
  */
-.bases-toolbar-filter-menu .bases-filter-page {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page {
 	display: grid;
 	grid-template-columns: 1fr auto auto;
 	row-gap: var(--size-4-3);
 	align-items: start;
 }
 
-.bases-toolbar-filter-menu .bases-filter-page::before {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page::before {
 	content: "";
 	position: sticky;
 	top: 0;
@@ -571,34 +571,34 @@ body {
 	background-color: var(--menu-background);
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section {
 	/* stylelint-disable-next-line plugin/no-unsupported-browser-features -- the partial support is for buttons and accessibility roles; these are plain divs */
 	display: contents;
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-content {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-content {
 	grid-column: 1 / -1;
 }
 
 /* The filters line up with the title, at the popover's padding */
-.bases-toolbar-filter-menu .bases-filter-page .bases-query-container {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page .bases-query-container {
 	padding: 0;
 }
 
 /* This view first, then All views (Figma), in the switch and below it; a closed scope leaves no row */
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section:nth-child(1) > .bases-toolbar-section-content {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section:nth-child(1) > .bases-toolbar-section-content {
 	order: 1;
 }
 
 /* With both scopes open, the code blocks' line between their filters */
 /* stylelint-disable-next-line selector-pseudo-class-disallowed-list -- All views comes first in the page, so only it can tell This view's filters that another list follows; a child test inside a small menu is cheap */
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section:nth-child(1):has(> .bases-toolbar-section-header:not(.is-collapsed)) + .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) + .bases-toolbar-section-content {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section:nth-child(1):has(> .bases-toolbar-section-header:not(.is-collapsed)) + .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) + .bases-toolbar-section-content {
 	padding-bottom: var(--size-4-3);
 	border-bottom: 1px solid var(--linen-code-block-border);
 }
 
 /* The switch: a grey track 30px tall, its segments 24px white pills 3px in */
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header {
 	position: sticky;
 	top: 0;
 	z-index: 2;
@@ -615,7 +615,7 @@ body {
 	cursor: pointer;
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section:nth-child(2) > .bases-toolbar-section-header {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section:nth-child(2) > .bases-toolbar-section-header {
 	grid-column: 2;
 	padding-inline-end: 0;
 	border-start-start-radius: var(--linen-round);
@@ -623,7 +623,7 @@ body {
 	corner-shape: round;
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section:nth-child(1) > .bases-toolbar-section-header {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section:nth-child(1) > .bases-toolbar-section-header {
 	grid-column: 3;
 	padding-inline-start: 0;
 	border-start-end-radius: var(--linen-round);
@@ -631,7 +631,7 @@ body {
 	corner-shape: round;
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header > span:not(.flair) {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header > span:not(.flair) {
 	display: flex;
 	align-items: center;
 	height: 100%;
@@ -641,27 +641,27 @@ body {
 	transition: background-color var(--linen-motion), color var(--linen-motion);
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:hover > span:not(.flair) {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:hover > span:not(.flair) {
 	color: var(--text-normal);
 }
 
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) > span:not(.flair) {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) > span:not(.flair) {
 	background-color: var(--linen-card);
 	box-shadow: 0 1px 2px color-mix(in srgb, var(--text-normal) 12%, transparent);
 	color: var(--text-normal);
 }
 
-.theme-dark .bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) > span:not(.flair) {
+.theme-dark:where(:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header:not(.is-collapsed) > span:not(.flair) {
 	background-color: var(--linen-tab-hover);
 }
 
 /* The switch has no arrows or counts (the Filter button already shows the count) */
-.bases-toolbar-filter-menu .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header > :is(.collapse-icon, .flair) {
+:where(body:not(.is-mobile)) .bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-filter-page > .bases-toolbar-section > .bases-toolbar-section-header > :is(.collapse-icon, .flair) {
 	display: none;
 }
 
 /* The title, from Obsidian's header: over the first cell, 14px semibold */
-.menu.bases-toolbar-filter-menu > .bases-toolbar-menu-header {
+:where(body:not(.is-mobile)) .menu.bases-toolbar-filter-menu:where(:not(.mod-sheet)) > .bases-toolbar-menu-header {
 	display: flex;
 	position: absolute;
 	top: var(--linen-bases-menu-pad);
@@ -676,11 +676,11 @@ body {
 	pointer-events: none;
 }
 
-.menu.bases-toolbar-filter-menu > .bases-toolbar-menu-header > :not(.bases-toolbar-menu-header-title) {
+:where(body:not(.is-mobile)) .menu.bases-toolbar-filter-menu:where(:not(.mod-sheet)) > .bases-toolbar-menu-header > :not(.bases-toolbar-menu-header-title) {
 	display: none;
 }
 
-.menu.bases-toolbar-filter-menu .bases-toolbar-menu-header-title {
+:where(body:not(.is-mobile)) .menu.bases-toolbar-filter-menu:where(:not(.mod-sheet)) .bases-toolbar-menu-header-title {
 	color: var(--text-normal);
 	font-size: 14px;
 	font-weight: var(--font-semibold);
@@ -706,25 +706,32 @@ body {
 	display: none;
 }
 
-.bases-toolbar-menu .filter-row > .grip-handle {
-	position: absolute;
-	inset-inline-start: calc(-1 * var(--size-4-3));
-	margin: 0;
-	opacity: 0;
-	transition: opacity var(--linen-motion);
-}
-
-/* The advanced toggle takes no room until then, so the remove button sits right after the value */
-.bases-toolbar-menu .filter-row .filer-expression-mode-toggle {
-	display: none;
-}
-
-.bases-toolbar-menu .filter-row:hover > .grip-handle {
+/* Touch users need the handle without hovering; the sheet supplies its own actions. */
+body .bases-toolbar-menu .filter-row > .grip-handle {
 	opacity: 1;
 }
 
-.bases-toolbar-menu .filter-row:is(:hover, :focus-within) > .filter-statement .filer-expression-mode-toggle {
-	display: flex;
+@media (hover: hover) and (pointer: fine) {
+	body:not(.is-mobile) .bases-toolbar-menu .filter-row > .grip-handle {
+		position: absolute;
+		inset-inline-start: calc(-1 * var(--size-4-3));
+		margin: 0;
+		opacity: 0;
+		transition: opacity var(--linen-motion);
+	}
+
+	/* The advanced toggle takes no room until then, so the remove button sits right after the value */
+	body:not(.is-mobile) .bases-toolbar-menu .filter-row .filer-expression-mode-toggle {
+		display: none;
+	}
+
+	body:not(.is-mobile) .bases-toolbar-menu .filter-row:is(:hover, :focus-within) > .grip-handle {
+		opacity: 1;
+	}
+
+	body:not(.is-mobile) .bases-toolbar-menu .filter-row:is(:hover, :focus-within) > .filter-statement .filer-expression-mode-toggle {
+		display: flex;
+	}
 }
 
 .bases-toolbar-menu .filter-expression .filter-row-actions {
@@ -758,7 +765,7 @@ body {
 }
 
 /* Size this query from the statement: nesting consumes space even in a wide window. */
-.bases-toolbar-filter-menu .filter-statement {
+.bases-toolbar-filter-menu:where(:not(.mod-sheet)) .filter-statement {
 	container: linen-filter / inline-size;
 }
 

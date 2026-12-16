@@ -383,3 +383,23 @@ body:not(.is-mobile)::after {
 body:not(.is-mobile):has(.workspace-split.mod-right-split.is-sidedock-collapsed) .app-container::after {
 	display: none;
 }
+
+/* Older desktop WebViews draw the outline directly on each card. */
+@supports not ((anchor-scope: --linen-card) and (top: anchor(--linen-card top))) {
+	body:not(.is-mobile) {
+		--status-bar-background: var(--linen-frame);
+	}
+
+	body:not(.is-mobile) :is(.mod-root, .mod-right-split) .workspace-tabs > .workspace-tab-container {
+		outline: var(--linen-hairline-width) solid var(--linen-hairline);
+		outline-offset: calc(-1 * var(--linen-hairline-width));
+	}
+
+	body:not(.is-mobile) :is(.mod-root, .mod-right-split) .workspace-tabs::after,
+	body:not(.is-mobile) .status-bar::before,
+	body:not(.is-mobile) .status-bar::after,
+	body:not(.is-mobile) .app-container::after,
+	body:not(.is-mobile)::after {
+		content: none;
+	}
+}
